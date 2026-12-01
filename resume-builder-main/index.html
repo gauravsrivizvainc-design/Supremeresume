@@ -93,7 +93,7 @@ const nm=[...sd.getElementsByTagNameNS(W,"style")].find(s=>at(s,"styleId")==="No
 // ---------- serialising ----------
 function mkP(it){const D=S.D,p=D.createElementNS(W,"w:p");if(it.pPr)p.append(it.pPr.cloneNode(true));
 for(const s of it.segs){if(s.k==="x"){p.append(s.el.cloneNode(true));continue}
-if(s.k==="l"){const e=s.el.cloneNode(true);if(s.text!==s.orig)[...e.getElementsByTagNameNS(W,"t")].forEach((t,i)=>t.textContent=i?"":s.text);p.append(e);continue}
+if(s.k==="l"&&s.el){const e=s.el.cloneNode(true);if(s.text!==s.orig)[...e.getElementsByTagNameNS(W,"t")].forEach((t,i)=>t.textContent=i?"":s.text);p.append(e);continue}
 const r=D.createElementNS(W,"w:r");if(s.rPr)r.append(s.rPr.cloneNode(true));
 if(s.k==="tab")r.append(D.createElementNS(W,"w:tab"));else{const t=D.createElementNS(W,"w:t");t.setAttributeNS(XS,"xml:space","preserve");t.textContent=s.text;r.append(t)}p.append(r)}return p}
 async function download(){try{const b=S.body;while(b.firstChild)b.removeChild(b.firstChild);
@@ -120,6 +120,7 @@ if(d<0){let j=i-1;while(j>=0&&L[j].bullet)j--;if(j<0||L[j].heading||L[j].k!=="p"
 else{if(!L[e]||L[e].heading)return;const f=gEnd(e);const g=L.splice(e,f-e);L.splice(i,0,...g)}}
 else{const j=i+d;if(j<0||j>=L.length||L[j].heading||L[i].heading)return;[L[i],L[j]]=[L[j],L[i]]}full()}
 function dup(i){snap();const L=S.items,e=isHead(i)?gEnd(i):i+1;L.splice(e,0,...L.slice(i,e).map(cloneIt));full()}
+function addLink(i){const it=S.items[i];if(!it||it.k!=="p")return;const t=prompt("Link text (e.g. LinkedIn, GitHub, Portfolio):");if(!t)return;const u=prompt("URL (e.g. https://linkedin.com/in/...):","https://");if(!u)return;snap();it.segs.push({k:"l",text:t,orig:t,url:u,rPr:dom(it)&&dom(it).cloneNode(true)});full()}
 function del(i){const e=isHead(i)?gEnd(i):i+1;if(isHead(i)&&!confirm("Delete this entry and all its bullets?"))return;snap();S.items.splice(i,e-i);full()}
 const full=()=>{ed();prev()};
 // ---------- editor ----------
@@ -132,7 +133,7 @@ const segs=h("div",{class:"segs"},has?it.segs.map(s=>{if(s.k==="tab")return h("s
 const t=h("textarea",{rows:Math.max(1,Math.ceil(s.text.length/(it.segs.length>1?30:64)))});t.value=s.text;if(rInfo(s.rPr).b)t.style.fontWeight="700";
 t.addEventListener("focus",()=>snap());t.addEventListener("input",()=>{s.text=t.value;prev()});return t}):[h("span",{class:"tabm",text:"— blank line —"})]);
 const b=(t,f,c="")=>h("button",{class:"sm "+c,text:t,on:{click:f}});
-return h("div",{class:"it"+(it.bullet?" b":"")+(isHead(i)?" h":"")},segs,h("div",{class:"ctl"},b("↑",()=>move(i,-1)),b("↓",()=>move(i,1)),b("⧉",()=>dup(i)),b("✕",()=>del(i),"x")))}
+return h("div",{class:"it"+(it.bullet?" b":"")+(isHead(i)?" h":"")},segs,h("div",{class:"ctl"},b("↑",()=>move(i,-1)),b("↓",()=>move(i,1)),b("🔗",()=>addLink(i)),b("⧉",()=>dup(i)),b("✕",()=>del(i),"x")))}
 function secs(){const out=[{title:"Header",idx:[]}];S.items.forEach((it,i)=>{if(it.k==="p"&&it.heading)out.push({title:txt(it).trim(),head:i,idx:[]});else out[out.length-1].idx.push(i)});return out}
 function ed(){const E=$("#ed");E.textContent="";const SC=secs(),T=[];
 S.items.forEach((it,i)=>{if(isHead(i))T.push(i)});
@@ -155,7 +156,7 @@ S.items.splice(sc.idx[0],sc.idx.length,...nl);full()}}})))}
 function prev(){const c=$("#cv"),pg=S.pg,d=S.def,rl=$("#ruler");c.textContent="";const w=pg.w/15;c.style.cssText=`width:${w}px;min-height:${pg.h/15}px;padding:${pg.t/15}px ${pg.r/15}px ${pg.b/15}px ${pg.l/15}px;font-family:"${d.font}",serif;font-size:${d.sz/1.5}px`;
 if(rl){rl.textContent="";rl.style.width=w+"px";rl.append(h("div",{class:"mg",style:`left:0;width:${pg.l/15}px`}),h("div",{class:"mg r",style:`right:0;width:${pg.r/15}px`}));for(let x=0,n=0;x<w;x+=96,n++)rl.append(h("span",{class:"tk",style:`left:${x}px`,text:n+'"'}))}
 if($("#ml")){$("#ml").value=(pg.l/1440).toFixed(2);$("#mr").value=(pg.r/1440).toFixed(2);$("#mt").value=(pg.t/1440).toFixed(2);$("#mb").value=(pg.b/1440).toFixed(2)}
-const sp=(s,flag)=>{const f=rInfo(s.rPr),e=document.createElement("span");e.textContent=s.text;if(f.c&&f.c!=="auto")e.style.color="#"+f.c;if(f.b)e.style.fontWeight="700";if(f.i)e.style.fontStyle="italic";if(f.u)e.style.textDecoration="underline";if(f.caps)e.style.textTransform="uppercase";if(f.sz)e.style.fontSize=f.sz/1.5+"px";if(f.font)e.style.fontFamily=`"${f.font}",serif`;e.style.whiteSpace="pre-wrap";return e};
+const sp=(s,flag)=>{const f=rInfo(s.rPr),e=document.createElement(s.k==="l"?"a":"span");if(s.k==="l"){e.href=s.url||"#";e.target="_blank";e.style.color="#1155CC";e.style.textDecoration="underline"}e.textContent=s.text;if(f.c&&f.c!=="auto")e.style.color="#"+f.c;if(f.b)e.style.fontWeight="700";if(f.i)e.style.fontStyle="italic";if(f.u)e.style.textDecoration="underline";if(f.caps)e.style.textTransform="uppercase";if(f.sz)e.style.fontSize=f.sz/1.5+"px";if(f.font)e.style.fontFamily=`"${f.font}",serif`;e.style.whiteSpace="pre-wrap";return e};
 S.items.forEach(it=>{if(it.k==="raw"){c.append(h("div",{class:"rawp",text:"[table / other content — kept as in your file]"}));return}
 const pp=it.pPr,spc=kid(pp,"spacing"),jc=kid(pp,"jc"),ind=kid(pp,"ind"),n=x=>x?+x:null;
 const bef=n(spc&&at(spc,"before"))??0,aft=n(spc&&at(spc,"after"))??S.def.after,ln=n(spc&&at(spc,"line"))??S.def.line,ju=jc?at(jc,"val"):"left";
