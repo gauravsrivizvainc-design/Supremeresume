@@ -43,7 +43,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <header class="top"><h1>Universal CV Builder</h1>
 <span id="fn" style="font-size:12px;opacity:.85"></span>
 <button id="nw">✍ Paste / New</button><button id="up">📄 Upload CV (.docx / .pdf)</button><input id="file" type="file" accept=".docx,.pdf" hidden>
-<input id="out" type="text" placeholder="Output file name" hidden><button id="rs" hidden title="Undo all edits">↺ Reset to original</button><button class="pri" id="dl" disabled>⬇ Download Word (.docx)</button><button class="pri" id="pdf" disabled>🖨 Save as PDF</button></header>
+<input id="out" type="text" placeholder="Output file name" hidden><button id="un" hidden disabled title="Undo (Ctrl+Z)">↶ Undo</button><button id="rd" hidden disabled title="Redo (Ctrl+Y)">↷ Redo</button><button id="rs" hidden title="Undo all edits">↺ Reset to original</button><button class="pri" id="dl" disabled>⬇ Download Word (.docx)</button><button class="pri" id="pdf" disabled>🖨 Save as PDF</button></header>
 <div id="drop"><h2>Upload your reference CV</h2><p>Drop a Word (.docx) or PDF CV here or click to choose it.<br>Sections, bullets, fonts, spacing, margins and alignment are all read from your file and kept exactly as they are.</p>
 <p style="font-size:12px">PDF = text padh ke elegant single-column format mein ban jayega (scanned/image PDF nahi chalega).</p></div>
 <div id="paste" class="card" style="max-width:620px;margin:-30px auto 60px"><h2>Ya resume ka text paste karein</h2><textarea id="pt" rows="9" placeholder="Name&#10;email | phone | city | linkedin&#10;&#10;SUMMARY&#10;...&#10;EXPERIENCE&#10;Job Title, Company    Jan 2021 – Present&#10;• bullet&#10;&#10;EDUCATION / SKILLS ..."></textarea><div style="margin-top:8px;display:flex;gap:8px"><button class="pri" id="mk">✨ Create elegant resume</button><button id="bk" hidden>← Back to editor</button></div></div>
@@ -102,17 +102,21 @@ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=
 catch(e){alert("Download failed: "+e.message)}}
 // ---------- item helpers ----------
 const cloneIt=it=>it.k==="raw"?it:{...it,pPr:it.pPr&&it.pPr.cloneNode(true),segs:it.segs.map(s=>({...s,rPr:s.rPr&&s.rPr.cloneNode(true),el:s.el&&s.el.cloneNode(true)}))};
+function updHist(){if(!S)return;$("#un").disabled=!(S.hist&&S.hist.length);$("#rd").disabled=!(S.redo&&S.redo.length)}
+function snap(){if(!S)return;S.hist=S.hist||[];S.hist.push(S.items.map(cloneIt));if(S.hist.length>50)S.hist.shift();S.redo=[];updHist()}
+function undo(){if(!S||!S.hist||!S.hist.length)return;S.redo=S.redo||[];S.redo.push(S.items.map(cloneIt));S.items=S.hist.pop();updHist();full()}
+function redo(){if(!S||!S.redo||!S.redo.length)return;S.hist=S.hist||[];S.hist.push(S.items.map(cloneIt));S.items=S.redo.pop();updHist();full()}
 const isHead=i=>{const a=S.items[i],b=S.items[i+1];return a.k==="p"&&!a.bullet&&!a.heading&&b&&b.bullet};
 const gEnd=i=>{let j=i+1;while(S.items[j]&&S.items[j].bullet)j++;return j};
 function dom(it){let best=null;for(const s of it.segs)if(s.k==="t"&&(!best||s.text.length>best.text.length))best=s;return best?best.rPr:null}
 function newLine(tpl,text){const m=txt(tpl).match(/^([•·▪●◦‣\-–*]\s+)/);return{k:"p",pPr:tpl.pPr&&tpl.pPr.cloneNode(true),bullet:tpl.bullet,heading:false,segs:[{k:"t",text:(m?m[1]:"")+text,rPr:dom(tpl)&&dom(tpl).cloneNode(true)}]}}
 const clean=l=>l.replace(/^\s*(?:[•\u2022\-–*·▪●]|\d+[.)])\s*/,"").trim();
-function move(i,d){const L=S.items;if(isHead(i)){const e=gEnd(i);let t;
+function move(i,d){snap();const L=S.items;if(isHead(i)){const e=gEnd(i);let t;
 if(d<0){let j=i-1;while(j>=0&&L[j].bullet)j--;if(j<0||L[j].heading||L[j].k!=="p")return;t=j;const g=L.splice(i,e-i);L.splice(t,0,...g)}
 else{if(!L[e]||L[e].heading)return;const f=gEnd(e);const g=L.splice(e,f-e);L.splice(i,0,...g)}}
 else{const j=i+d;if(j<0||j>=L.length||L[j].heading||L[i].heading)return;[L[i],L[j]]=[L[j],L[i]]}full()}
-function dup(i){const L=S.items,e=isHead(i)?gEnd(i):i+1;L.splice(e,0,...L.slice(i,e).map(cloneIt));full()}
-function del(i){const e=isHead(i)?gEnd(i):i+1;if(isHead(i)&&!confirm("Delete this entry and all its bullets?"))return;S.items.splice(i,e-i);full()}
+function dup(i){snap();const L=S.items,e=isHead(i)?gEnd(i):i+1;L.splice(e,0,...L.slice(i,e).map(cloneIt));full()}
+function del(i){const e=isHead(i)?gEnd(i):i+1;if(isHead(i)&&!confirm("Delete this entry and all its bullets?"))return;snap();S.items.splice(i,e-i);full()}
 const full=()=>{ed();prev()};
 // ---------- editor ----------
 function rinfo(r){const f=n=>kid(r,n),on=n=>{const e=f(n);return!!e&&!["0","false"].includes(at(e,"val"))};
@@ -122,7 +126,7 @@ function row(i){const it=S.items[i];if(it.k==="raw")return h("div",{class:"hint"
 const has=it.segs.some(s=>(s.k==="t"||s.k==="l")&&s.text.trim());
 const segs=h("div",{class:"segs"},has?it.segs.map(s=>{if(s.k==="tab")return h("span",{class:"tabm",text:"⇥"});if(s.k==="x")return h("span",{class:"tabm",text:"[obj]"});
 const t=h("textarea",{rows:Math.max(1,Math.ceil(s.text.length/(it.segs.length>1?30:64)))});t.value=s.text;if(rInfo(s.rPr).b)t.style.fontWeight="700";
-t.addEventListener("input",()=>{s.text=t.value;prev()});return t}):[h("span",{class:"tabm",text:"— blank line —"})]);
+t.addEventListener("focus",()=>snap());t.addEventListener("input",()=>{s.text=t.value;prev()});return t}):[h("span",{class:"tabm",text:"— blank line —"})]);
 const b=(t,f,c="")=>h("button",{class:"sm "+c,text:t,on:{click:f}});
 return h("div",{class:"it"+(it.bullet?" b":"")+(isHead(i)?" h":"")},segs,h("div",{class:"ctl"},b("↑",()=>move(i,-1)),b("↓",()=>move(i,1)),b("⧉",()=>dup(i)),b("✕",()=>del(i),"x")))}
 function secs(){const out=[{title:"Header",idx:[]}];S.items.forEach((it,i)=>{if(it.k==="p"&&it.heading)out.push({title:txt(it).trim(),head:i,idx:[]});else out[out.length-1].idx.push(i)});return out}
@@ -163,7 +167,8 @@ $("#up").onclick=()=>$("#file").click();$("#drop").onclick=()=>$("#file").click(
 $("#file").onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.value=""};
 ["dragover","dragenter"].forEach(v=>document.addEventListener(v,e=>{e.preventDefault();$("#drop").classList.add("over")}));
 ["dragleave","drop"].forEach(v=>document.addEventListener(v,e=>{e.preventDefault();$("#drop").classList.remove("over");if(v==="drop"&&e.dataTransfer.files[0])load(e.dataTransfer.files[0])}));
-$("#dl").onclick=download;$("#pdf").onclick=()=>window.print();
+$("#dl").onclick=download;$("#pdf").onclick=()=>window.print();$("#un").onclick=undo;$("#rd").onclick=redo;
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!["TEXTAREA","INPUT"].includes(document.activeElement.tagName)){if(e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}else if(e.key.toLowerCase()==="y"){e.preventDefault();redo()}}});
 </script>
 <script>
 (()=>{
@@ -228,11 +233,11 @@ const _l=load;
 const load0=async f=>{try{
  if(/\.pdf$/i.test(f.name)){const t=await pdfText(f);if(t.replace(/\s/g,"").length<40){alert("Is PDF mein text nahi mila (shayad scanned/image PDF hai). Text-based PDF ya .docx use karein.");return}return _l(await mk(t,true))}
  return _l(f)}catch(e){alert("Error: "+e.message)}};
-load=async f=>{await load0(f);if(S&&!S.orig){S.orig=S.items.map(cloneIt);$("#rs").hidden=false}};
+load=async f=>{await load0(f);if(S&&!S.orig){S.orig=S.items.map(cloneIt);S.hist=[];S.redo=[];$("#rs").hidden=false;$("#un").hidden=false;$("#rd").hidden=false;updHist()}};
 window.__cvx={parse,mk};
 if(typeof $==="function"&&document.querySelector("#mk")){
  $("#mk").onclick=async()=>{const t=$("#pt").value;if(t.trim().length<30){alert("Pehle resume ka text paste karein.");return}try{load(await mk(t,false))}catch(e){alert("Error: "+e.message)}};
- $("#rs").onclick=()=>{if(!S||!S.orig)return;if(!confirm("Saare changes hat kar original uploaded resume wapas laayein?"))return;S.items=S.orig.map(cloneIt);full()};
+ $("#rs").onclick=()=>{if(!S||!S.orig)return;if(!confirm("Saare changes hat kar original uploaded resume wapas laayein?"))return;snap();S.items=S.orig.map(cloneIt);full()};
  $("#nw").onclick=()=>{$("#drop").hidden=false;$("#paste").hidden=false;$("#app").hidden=true;$("#bk").hidden=!S};
  $("#bk").onclick=()=>{$("#drop").hidden=true;$("#paste").hidden=true;$("#app").hidden=false}}
 })();
