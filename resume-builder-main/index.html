@@ -51,7 +51,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <div id="drop"><h2>Upload your reference CV</h2><p>Drop a Word (.docx) or PDF CV here or click to choose it.<br>Sections, bullets, fonts, spacing, margins and alignment are all read from your file and kept exactly as they are.</p>
 <p style="font-size:12px">PDF = text padh ke elegant single-column format mein ban jayega (scanned/image PDF nahi chalega).</p></div>
 <div id="paste" class="card" style="max-width:620px;margin:-30px auto 60px"><h2>Ya resume ka text paste karein</h2><textarea id="pt" rows="9" placeholder="Name&#10;email | phone | city | linkedin&#10;&#10;SUMMARY&#10;...&#10;EXPERIENCE&#10;Job Title, Company    Jan 2021 – Present&#10;• bullet&#10;&#10;EDUCATION / SKILLS ..."></textarea><div style="margin-top:8px;display:flex;gap:8px"><button class="pri" id="mk">✨ Create elegant resume</button><button id="bk" hidden>← Back to editor</button></div></div>
-<div class="wrap" id="app" hidden><div id="ed"></div><div id="prevWrap"><div id="ruler"></div><div id="cv"></div></div></div>
+<div class="wrap" id="app" hidden><div id="ed"></div><div id="prevWrap"><div id="mbar" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:0 auto 6px;font-size:12px;color:#1f3a5f">Margins (in): <label>L <input id="ml" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>R <input id="mr" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>T <input id="mt" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>B <input id="mb" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label></div><div id="ruler"></div><div id="cv"></div></div></div>
 <script>
 const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main",XS="http://www.w3.org/XML/1998/namespace";
 let S=null;const $=s=>document.querySelector(s);
@@ -154,6 +154,7 @@ S.items.splice(sc.idx[0],sc.idx.length,...nl);full()}}})))}
 // ---------- preview ----------
 function prev(){const c=$("#cv"),pg=S.pg,d=S.def,rl=$("#ruler");c.textContent="";const w=pg.w/15;c.style.cssText=`width:${w}px;min-height:${pg.h/15}px;padding:${pg.t/15}px ${pg.r/15}px ${pg.b/15}px ${pg.l/15}px;font-family:"${d.font}",serif;font-size:${d.sz/1.5}px`;
 if(rl){rl.textContent="";rl.style.width=w+"px";rl.append(h("div",{class:"mg",style:`left:0;width:${pg.l/15}px`}),h("div",{class:"mg r",style:`right:0;width:${pg.r/15}px`}));for(let x=0,n=0;x<w;x+=96,n++)rl.append(h("span",{class:"tk",style:`left:${x}px`,text:n+'"'}))}
+if($("#ml")){$("#ml").value=(pg.l/1440).toFixed(2);$("#mr").value=(pg.r/1440).toFixed(2);$("#mt").value=(pg.t/1440).toFixed(2);$("#mb").value=(pg.b/1440).toFixed(2)}
 const sp=(s,flag)=>{const f=rInfo(s.rPr),e=document.createElement("span");e.textContent=s.text;if(f.c&&f.c!=="auto")e.style.color="#"+f.c;if(f.b)e.style.fontWeight="700";if(f.i)e.style.fontStyle="italic";if(f.u)e.style.textDecoration="underline";if(f.caps)e.style.textTransform="uppercase";if(f.sz)e.style.fontSize=f.sz/1.5+"px";if(f.font)e.style.fontFamily=`"${f.font}",serif`;e.style.whiteSpace="pre-wrap";return e};
 S.items.forEach(it=>{if(it.k==="raw"){c.append(h("div",{class:"rawp",text:"[table / other content — kept as in your file]"}));return}
 const pp=it.pPr,spc=kid(pp,"spacing"),jc=kid(pp,"jc"),ind=kid(pp,"ind"),n=x=>x?+x:null;
@@ -177,6 +178,7 @@ if(!window.html2pdf){await new Promise((ok,no)=>{const s=document.createElement(
 const clone=el.cloneNode(true);clone.style.boxShadow="none";clone.style.margin="0";
 await html2pdf().set({margin:0,filename:($("#out").value.trim()||"updated_cv")+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(clone).save()}catch(e){alert("PDF export failed: "+e.message)}finally{btn.disabled=false;btn.textContent="⬇ Save as PDF"}}
 $("#dl").onclick=download;$("#pdf").onclick=downloadPdf;$("#un").onclick=undo;$("#rd").onclick=redo;
+[["#ml","l"],["#mr","r"],["#mt","t"],["#mb","b"]].forEach(([id,k])=>{$(id).oninput=e=>{if(!S)return;const v=parseFloat(e.target.value);if(v>=0.1&&v<=2){S.pg[k]=Math.round(v*1440);prev()}}});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!["TEXTAREA","INPUT"].includes(document.activeElement.tagName)){if(e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}else if(e.key.toLowerCase()==="y"){e.preventDefault();redo()}}});
 </script>
 <script>
