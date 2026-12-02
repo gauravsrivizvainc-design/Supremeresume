@@ -182,7 +182,7 @@ $("#file").onchange=e=>{if(e.target.files[0])load(e.target.files[0]);e.target.va
 async function downloadPdf(){const btn=$("#pdf"),el=$("#cv");try{btn.disabled=true;btn.textContent="⏳ Generating PDF...";
 if(!window.html2pdf){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load PDF generator"));document.head.append(s)})}
 const pg=S.pg,mm=v=>v/1440*25.4,clone=el.cloneNode(true);
-clone.style.boxShadow="none";clone.style.margin="0";clone.style.padding="0";clone.style.minHeight="0";clone.style.width="100%";
+clone.style.boxShadow="none";clone.style.margin="0";clone.style.padding="0 8px 0 0";clone.style.minHeight="0";clone.style.width="100%";
 await html2pdf().set({margin:[mm(pg.t),mm(pg.r),mm(pg.b),mm(pg.l)],filename:($("#out").value.trim()||"updated_cv")+".pdf",image:{type:"jpeg",quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:[mm(pg.w),mm(pg.h)],orientation:"portrait"},pagebreak:{mode:["css","legacy"]}}).from(clone).save()}catch(e){alert("PDF export failed: "+e.message)}finally{btn.disabled=false;btn.textContent="⬇ Save as PDF"}}
 $("#dl").onclick=download;$("#pdf").onclick=downloadPdf;$("#un").onclick=undo;$("#rd").onclick=redo;
 [["#ml","l"],["#mr","r"],["#mt","t"],["#mb","b"]].forEach(([id,k])=>{$(id).oninput=e=>{if(!S)return;const v=parseFloat(e.target.value);if(v>=0.1&&v<=2){S.pg[k]=Math.round(v*1440);prev()}}});
