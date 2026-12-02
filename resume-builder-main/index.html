@@ -151,7 +151,11 @@ E.append(h("div",{class:"card"},h("h2",{text:"Replace a whole section (e.g. Tech
 h("button",{class:"sm",text:"Replace section content",on:{click:()=>{const hi=+bs.value,sc=SC.find(s=>s.head===hi),ls=bt.value.split("\n").map(l=>l.trim()).filter(Boolean);if(!ls.length||!sc||!sc.idx.length)return;
 const tpl=S.items[sc.idx.find(i=>S.items[i].k==="p"&&txt(S.items[i]).trim())??sc.idx[0]],ts=tpl.segs.filter(x=>x.k==="t");
 const nl=ls.map(l=>{if(ts.length>=2&&l.includes(":")){const n=l.indexOf(":"),c=newLine(tpl,"");c.segs=[{k:"t",text:l.slice(0,n).trim()+(/:\s*$/.test(ts[0].text)?":":""),rPr:ts[0].rPr&&ts[0].rPr.cloneNode(true)},{k:"t",text:(/^\s/.test(ts[1].text)?" ":"")+l.slice(n+1).trim(),rPr:ts[1].rPr&&ts[1].rPr.cloneNode(true)}];return c}return newLine(tpl,tpl.bullet?clean(l):l)});
-S.items.splice(sc.idx[0],sc.idx.length,...nl);full()}}})))}
+S.items.splice(sc.idx[0],sc.idx.length,...nl);full()}}})));
+const nsTitle=h("input",{type:"text",placeholder:"Section title (e.g. CERTIFICATIONS, PROJECTS)"}),nsBody=h("textarea",{rows:4,placeholder:"Section content (one item/bullet per line)"});
+E.append(h("div",{class:"card"},h("h2",{text:"Add a new section"}),nsTitle,h("div",{style:"height:6px"}),nsBody,h("div",{style:"height:6px"}),h("button",{class:"pri",text:"➕ Add section",on:{click:()=>{const t=nsTitle.value.trim();if(!t)return;snap();const htpl=S.items.find(x=>x.k==="p"&&x.heading)||S.items.find(x=>x.k==="p"),btpl=S.items.find(x=>x.k==="p"&&x.bullet)||S.items.find(x=>x.k==="p"&&!x.heading&&txt(x).trim())||htpl;
+S.items.push({k:"p",pPr:htpl&&htpl.pPr&&htpl.pPr.cloneNode(true),bullet:false,heading:true,segs:[{k:"t",text:t,rPr:htpl&&dom(htpl)&&dom(htpl).cloneNode(true)}]});
+nsBody.value.split("\n").map(l=>l.trim()).filter(Boolean).forEach(l=>S.items.push(btpl?newLine(btpl,btpl.bullet?clean(l):l):{k:"p",pPr:null,bullet:false,heading:false,segs:[{k:"t",text:l,rPr:null}]}));full()}}})))}
 // ---------- preview ----------
 function prev(){const c=$("#cv"),pg=S.pg,d=S.def,rl=$("#ruler");c.textContent="";const w=pg.w/15;c.style.cssText=`width:${w}px;min-height:${pg.h/15}px;padding:${pg.t/15}px ${pg.r/15}px ${pg.b/15}px ${pg.l/15}px;font-family:"${d.font}",serif;font-size:${d.sz/1.5}px`;
 if(rl){rl.textContent="";rl.style.width=w+"px";rl.append(h("div",{class:"mg",style:`left:0;width:${pg.l/15}px`}),h("div",{class:"mg r",style:`right:0;width:${pg.r/15}px`}));for(let x=0,n=0;x<w;x+=96,n++)rl.append(h("span",{class:"tk",style:`left:${x}px`,text:n+'"'}))}
