@@ -148,7 +148,7 @@ const ls=ta.value.split("\n").map(clean).filter(Boolean);if(!ls.length)return;co
 const nb=ls.map(l=>newLine(tpl,l));if(pos.value==="end")S.items.splice(e,0,...nb);else if(pos.value==="start")S.items.splice(i+1,0,...nb);else S.items.splice(i+1,e-i-1,...nb);
 const keep=sel.value,kp=pos.value;full();$("#ed select").value=keep;$("#ed select:nth-of-type(2)").value=kp}}})]:h("div",{class:"hint",text:"No role-with-bullets structure was detected in this CV; edit bullets directly below."})));
 let dragSec=null;
-SC.forEach((s,si)=>{const hd=h("h2",{class:s.head!==undefined?"drag":"",text:(s.head!==undefined?"⋮⋮ ":"")+s.title}),c=h("div",{class:"card"},hd);
+SC.forEach((s,si)=>{const hd=h("h2",{class:s.head!==undefined?"drag":"",style:"display:flex;justify-content:space-between;align-items:center"},h("span",{text:(s.head!==undefined?"⋮⋮ ":"")+s.title}),s.head!==undefined?h("button",{class:"sm x",text:"✕ Remove",title:"Remove this entire section",on:{click:e=>{e.stopPropagation();if(!confirm(`Remove section "${s.title}"?`))return;snap();const rm=new Set([s.head,...s.idx]);S.items=S.items.filter((_,i)=>!rm.has(i));full()}}}):null),c=h("div",{class:"card"},hd);
 if(s.head!==undefined){c.draggable=true;
 c.addEventListener("dragstart",e=>{dragSec=si;e.dataTransfer.effectAllowed="move";c.style.opacity=".5"});
 c.addEventListener("dragend",()=>{dragSec=null;c.style.opacity="";E.querySelectorAll(".card.over").forEach(x=>x.classList.remove("over"))});
