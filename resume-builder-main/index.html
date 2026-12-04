@@ -33,9 +33,15 @@ textarea{resize:vertical;min-height:32px}.row{display:flex;gap:6px;margin-bottom
 #ruler .mg.r{border-right:0;border-left:1px dashed #7a8ba3}
 #cv .rawp{color:#888;font:12px sans-serif;padding:4px;border:1px dashed #bbb;margin:4px 0}
 #vizvaScene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 30%,#e3f3fc,#b8e0f7 55%,#08427a 140%)}
-#vizvaScene svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity}
+#vizvaScene canvas,#vizvaScene .vz-doors{position:absolute;inset:0;width:100%;height:100%}
+.vz-door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(135deg,rgba(28,160,219,.22),rgba(8,66,122,.32));border:2px solid rgba(255,255,255,.45);backdrop-filter:blur(2px);transition:transform .08s linear}
+.vz-door.l{left:0;border-right-width:3px}.vz-door.r{right:0;border-left-width:3px}
+#vzHud{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(8,66,122,.88);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;box-shadow:0 6px 20px rgba(8,66,122,.3)}
+#vzHud button,#vzHud a{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 9px;font-size:11px;text-decoration:none;cursor:pointer}
+#vzHud button:hover,#vzHud a:hover,#vzHud button.act{background:#1ca0db;border-color:#fff}
+@media(prefers-reduced-motion:reduce){.vz-door,#vzHud button{transition:none!important}}
 #drop,#paste{position:relative;z-index:1;box-shadow:0 12px 36px rgba(8,66,122,.18)}
-@media print{body{background:#fff}header.top,#drop,#paste,#ed,.credits,#vizvaScene{display:none!important}.wrap{display:block;padding:0}#prevWrap{position:static;max-height:none;overflow:visible;background:#fff;padding:0;border-radius:0}#cv{box-shadow:none;margin:0;width:100%!important}}
+@media print{body{background:#fff}header.top,#drop,#paste,#ed,.credits,#vizvaScene,#vzHud{display:none!important}.wrap{display:block;padding:0}#prevWrap{position:static;max-height:none;overflow:visible;background:#fff;padding:0;border-radius:0}#cv{box-shadow:none;margin:0;width:100%!important}}
 </style></head><body>
 <script>/*!
 
@@ -55,20 +61,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <button id="nw">✍ Paste / New</button><button id="up">📄 Upload CV (.docx / .pdf)</button><input id="file" type="file" accept=".docx,.pdf" hidden>
 <input id="out" type="text" placeholder="Output file name" hidden><button id="un" hidden disabled title="Undo (Ctrl+Z)">↶ Undo</button><button id="rd" hidden disabled title="Redo (Ctrl+Y)">↷ Redo</button><button id="rs" hidden title="Undo all edits">↺ Reset to original</button><button class="pri" id="dl" disabled>⬇ Download Word (.docx)</button><button id="pdfPrev" disabled>👁 PDF Preview</button><button class="pri" id="pdf" disabled>⬇ Save as PDF</button></header>
 <div id="vizvaScene" aria-hidden="true">
-<svg id="vzBldg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-  <defs><linearGradient id="vg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#08427a" stop-opacity=".22"/><stop offset="100%" stop-color="#1ca0db" stop-opacity=".08"/></linearGradient></defs>
-  <rect x="180" y="90" width="840" height="560" rx="18" fill="url(#vg1)" stroke="#1ca0db" stroke-opacity=".35" stroke-width="2"/>
-  <line x1="180" y1="210" x2="1020" y2="210" stroke="#1ca0db" stroke-opacity=".2"/>
-  <line x1="180" y1="350" x2="1020" y2="350" stroke="#1ca0db" stroke-opacity=".2"/>
-  <line x1="180" y1="490" x2="1020" y2="490" stroke="#1ca0db" stroke-opacity=".2"/>
-  <text x="600" y="165" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="44" letter-spacing="8" fill="#08427a" fill-opacity=".25">VIZVA OFFICE</text>
-</svg>
-<svg id="vzDesk" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
-  <rect x="260" y="140" width="680" height="410" rx="22" fill="#08427a" fill-opacity=".12" stroke="#08427a" stroke-opacity=".3" stroke-width="4"/>
-  <rect x="285" y="165" width="630" height="360" rx="12" fill="#ffffff" fill-opacity=".45" stroke="#1ca0db" stroke-opacity=".45" stroke-width="2"/>
-  <rect x="540" y="550" width="120" height="55" rx="6" fill="#08427a" fill-opacity=".22"/>
-  <rect x="440" y="605" width="320" height="16" rx="8" fill="#08427a" fill-opacity=".28"/>
-</svg>
+<canvas id="vzCanvas"></canvas>
+<div class="vz-doors"><div id="vzDoorL" class="vz-door l"></div><div id="vzDoorR" class="vz-door r"></div></div>
+</div>
+<div id="vzHud">
+  <button type="button" data-p="0" class="act">01 Entrance</button>
+  <button type="button" data-p="0.5">02 Office</button>
+  <button type="button" data-p="1">03 Screen</button>
+  <button type="button" id="vzSkip">Skip to Computer Screen →</button>
+  <a href="#paste" id="vzJump">Paste text ↓</a>
 </div>
 <div id="drop"><h2>Drop your CV here ✨</h2><p>Drag &amp; drop your <b>.docx</b> or <b>.pdf</b> resume (or click to browse).<br>We keep your exact vibe — fonts, bullets, spacing, margins &amp; alignment stay locked in.</p>
 <p style="font-size:12px">Heads up: Text-based PDFs get a clean single-column glow-up (scanned/image PDFs won't work).</p></div>
@@ -106,7 +107,7 @@ let sect=null;const items=[];for(const c of kids(body)){if(c.localName==="p")ite
 classify(items);const sty=zip.file("word/styles.xml")?new DOMParser().parseFromString(await zip.file("word/styles.xml").async("string"),"application/xml"):null;
 const pg={w:11906,h:16838,l:1440,r:1440,t:1440,b:1440};if(sect){const z=kid(sect,"pgSz"),m=kid(sect,"pgMar");if(z){pg.w=+at(z,"w");pg.h=+at(z,"h")}if(m)for(const k of["l","r","t","b"]){const v=at(m,{l:"left",r:"right",t:"top",b:"bottom"}[k]);if(v)pg[k]=+v}}
 S={zip,D,body,items,sect,pg,def:defaults(sty),name:file.name.replace(/\.docx$/i,"")};
-$("#drop").hidden=true;$("#paste").hidden=true;if($("#vizvaScene"))$("#vizvaScene").hidden=true;$("#app").hidden=false;$("#dl").disabled=false;$("#pdf").disabled=false;$("#pdfPrev").disabled=false;$("#out").hidden=false;$("#out").value=S.name+"_updated";$("#fn").textContent=file.name;ed();prev()}
+$("#drop").hidden=true;$("#paste").hidden=true;if($("#vizvaScene"))$("#vizvaScene").hidden=true;if($("#vzHud"))$("#vzHud").style.display="none";$("#app").hidden=false;$("#dl").disabled=false;$("#pdf").disabled=false;$("#pdfPrev").disabled=false;$("#out").hidden=false;$("#out").value=S.name+"_updated";$("#fn").textContent=file.name;ed();prev()}
 catch(e){alert("Couldn't read that file: "+e.message)}}
 function defaults(sd){const d={sz:22,font:"Calibri",after:160,line:259};if(!sd)return d;
 const apply=r=>{if(!r)return;const s=kid(r,"sz");if(s)d.sz=+at(s,"val");const f=kid(r,"rFonts");if(f&&at(f,"ascii"))d.font=at(f,"ascii")};
@@ -291,8 +292,21 @@ window.__cvx={parse,mk};
 if(typeof $==="function"&&document.querySelector("#mk")){
  $("#mk").onclick=async()=>{const t=$("#pt").value;if(t.trim().length<30){alert("Pehle resume ka text paste karein.");return}try{load(await mk(t,false))}catch(e){alert("Error: "+e.message)}};
  $("#rs").onclick=()=>{if(!S||!S.orig)return;if(!confirm("Saare changes hat kar original uploaded resume wapas laayein?"))return;snap();S.items=S.orig.map(cloneIt);full()};
- $("#nw").onclick=()=>{$("#drop").hidden=false;$("#paste").hidden=false;if($("#vizvaScene"))$("#vizvaScene").hidden=false;$("#app").hidden=true;$("#bk").hidden=!S};
- window.addEventListener("scroll",()=>{const sc=$("#vizvaScene");if(!sc||sc.hidden)return;const p=Math.min(1,window.scrollY/360),b=$("#vzBldg"),d=$("#vzDesk");if(b){b.style.transform=`scale(${1+p*0.45})`;b.style.opacity=String(Math.max(0.15,1-p*0.8))}if(d){d.style.transform=`scale(${0.82+p*0.32})`;d.style.opacity=String(0.35+p*0.65)}},{passive:true});
+ $("#nw").onclick=()=>{$("#drop").hidden=false;$("#paste").hidden=false;if($("#vizvaScene"))$("#vizvaScene").hidden=false;if($("#vzHud"))$("#vzHud").style.display="flex";$("#app").hidden=true;$("#bk").hidden=!S};
+ const rmq=window.matchMedia("(prefers-reduced-motion: reduce)");
+ function drawVz(){const sc=$("#vizvaScene"),cv=$("#vzCanvas");if(!sc||sc.hidden||!cv)return;
+  const w=cv.width=window.innerWidth,h=cv.height=window.innerHeight,ctx=cv.getContext("2d"),p=rmq.matches?1:Math.min(1,window.scrollY/420);
+  ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,depth=1+p*2.2;
+  for(let i=0;i<6;i++){const z=((i/6)+(p*0.8))%1,s=0.18+z*0.95*depth,rw=w*s*0.65,rh=h*s*0.65;
+   ctx.strokeStyle=`rgba(8,66,122,${(1-z)*0.28})`;ctx.lineWidth=2;ctx.strokeRect(cx-rw/2,cy-rh/2,rw,rh)}
+  ctx.fillStyle=`rgba(8,66,122,${0.25*(1-p*0.7)})`;ctx.font="800 "+Math.round(28+p*18)+"px system-ui,sans-serif";ctx.textAlign="center";
+  ctx.fillText("VIZVA STUDIO CORRIDOR",cx,cy-h*0.28);
+  const dp=Math.min(1,p*2.5),dl=$("#vzDoorL"),dr=$("#vzDoorR");
+  if(dl&&dr){dl.style.transform=`translateX(${-dp*100}%)`;dr.style.transform=`translateX(${dp*100}%)`}
+  document.querySelectorAll("#vzHud button[data-p]").forEach(b=>b.classList.toggle("act",Math.abs(+b.dataset.p-p)<0.26))}
+ window.addEventListener("scroll",drawVz,{passive:true});window.addEventListener("resize",drawVz);drawVz();
+ document.querySelectorAll("#vzHud button[data-p]").forEach(b=>b.onclick=()=>window.scrollTo({top:+b.dataset.p*420,behavior:rmq.matches?"auto":"smooth"}));
+ if($("#vzSkip"))$("#vzSkip").onclick=()=>$("#drop").scrollIntoView({behavior:rmq.matches?"auto":"smooth",block:"center"});
  $("#bk").onclick=()=>{$("#drop").hidden=true;$("#paste").hidden=true;$("#app").hidden=false}}
 })();
 </script>
