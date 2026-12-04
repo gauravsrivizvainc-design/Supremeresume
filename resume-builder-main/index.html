@@ -302,7 +302,7 @@ if(typeof $==="function"&&document.querySelector("#mk")){
  const mapR=(v,inA,inB,outA,outB)=>lerp(outA,outB,clamp((v-inA)/(inB-inA),0,1));
  const motes=Array.from({length:34},(_,i)=>({x:((i*37)%100/100-.5)*5.6,y:((i*53)%100/100-.5)*3.2,z:(i/34)*68+4}));
  function getP(){const tr=$("#vzTrack");if(!tr||tr.hidden)return 0;const r=tr.getBoundingClientRect(),sc=Math.max(1,tr.offsetHeight-window.innerHeight);return clamp((52-r.top)/sc,0,1)}
- function scrollToProgress(r){const tr=$("#vzTrack");if(!tr)return;const docTop=window.scrollY+tr.getBoundingClientRect().top-52,sc=Math.max(1,tr.offsetHeight-window.innerHeight);window.scrollTo({top:Math.max(0,docTop+sc*r),behavior:rmq.matches?"auto":"smooth"})}
+ function scrollToProgress(r){const tr=$("#vzTrack");if(!tr)return;const docTop=window.scrollY+tr.getBoundingClientRect().top-52,sc=Math.max(1,tr.offsetHeight-window.innerHeight),target=Math.max(0,docTop+sc*r);window.scrollTo({top:target,behavior:rmq.matches?"auto":"smooth"});setTimeout(()=>{if(Math.abs(window.scrollY-target)>20){document.documentElement.scrollTop=target;document.body.scrollTop=target;drawVz()}},80)}
  function drawVz(){const tr=$("#vzTrack"),cv=$("#vzCanvas");if(!tr||tr.hidden||!cv||rmq.matches)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
