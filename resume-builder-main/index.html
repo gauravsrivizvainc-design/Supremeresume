@@ -76,7 +76,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <div id="vzCorridor" class="vz-card" style="opacity:0"><h2>We keep your exact vibe</h2><p>Fonts, bullets, spacing, margins &amp; alignment stay locked in as you move to the editor desk.</p></div>
 <div id="vzMonitor"><div class="vz-bezel"><div class="vz-cam"></div><div class="vz-winbar"><span>Vizva Studio Workstation · Import CV</span><button type="button" class="sm" id="vzPasteBtn2">Paste text instead ↓</button></div><div class="vz-screen"><div id="drop"><h2>Drop your CV here ✨</h2><p>Drag &amp; drop your <b>.docx</b> or <b>.pdf</b> resume (or click to browse).<br>We keep your exact vibe — fonts, bullets, spacing, margins &amp; alignment stay locked in.</p><p style="font-size:12px">Heads up: Text-based PDFs get a clean single-column glow-up (scanned/image PDFs won't work).</p></div></div></div><div class="vz-stand"></div><div class="vz-base"></div></div>
 <div id="vzRail"><button type="button" data-p="0" class="act">01 Entrance</button><button type="button" data-p="0.48">02 Office</button><button type="button" data-p="1">03 Screen</button></div>
-<div id="vzCue">Scroll to walk inside ↓</div>
+<div id="vzCue">Scroll to enter Vizva Office ↓</div>
 </div></div>
 <div id="paste" class="card" style="max-width:620px;margin:-30px auto 60px"><h2>Or just paste your resume text 👇</h2><textarea id="pt" rows="9" placeholder="Name&#10;email | phone | city | linkedin&#10;&#10;SUMMARY&#10;...&#10;EXPERIENCE&#10;Job Title, Company    Jan 2021 – Present&#10;• bullet&#10;&#10;EDUCATION / SKILLS ..."></textarea><div style="margin-top:8px;display:flex;gap:8px"><button class="pri" id="mk">✨ Glow up my resume</button><button id="bk" hidden>← Back to editor</button></div></div>
 <div class="wrap" id="app" hidden><div id="ed"></div><div id="prevWrap"><div id="mbar" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:0 auto 6px;font-size:12px;color:#1f3a5f">Margins (in): <label>L <input id="ml" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>R <input id="mr" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>T <input id="mt" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>B <input id="mb" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label></div><div id="ruler"></div><div id="cv"></div></div></div>
@@ -301,8 +301,8 @@ if(typeof $==="function"&&document.querySelector("#mk")){
  const rmq=window.matchMedia("(prefers-reduced-motion: reduce)"),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const mapR=(v,inA,inB,outA,outB)=>lerp(outA,outB,clamp((v-inA)/(inB-inA),0,1));
  const motes=Array.from({length:34},(_,i)=>({x:((i*37)%100/100-.5)*5.6,y:((i*53)%100/100-.5)*3.2,z:(i/34)*68+4}));
- function getP(){const tr=$("#vzTrack");if(!tr||tr.hidden)return 0;const r=tr.getBoundingClientRect(),sc=Math.max(1,tr.offsetHeight-window.innerHeight);return clamp(-r.top/sc,0,1)}
- function scrollToProgress(r){const tr=$("#vzTrack");if(!tr)return;const docTop=window.scrollY+tr.getBoundingClientRect().top,sc=Math.max(1,tr.offsetHeight-window.innerHeight);window.scrollTo({top:docTop+sc*r,behavior:rmq.matches?"auto":"smooth"})}
+ function getP(){const tr=$("#vzTrack");if(!tr||tr.hidden)return 0;const r=tr.getBoundingClientRect(),sc=Math.max(1,tr.offsetHeight-window.innerHeight);return clamp((52-r.top)/sc,0,1)}
+ function scrollToProgress(r){const tr=$("#vzTrack");if(!tr)return;const docTop=window.scrollY+tr.getBoundingClientRect().top-52,sc=Math.max(1,tr.offsetHeight-window.innerHeight);window.scrollTo({top:Math.max(0,docTop+sc*r),behavior:rmq.matches?"auto":"smooth"})}
  function drawVz(){const tr=$("#vzTrack"),cv=$("#vzCanvas");if(!tr||tr.hidden||!cv||rmq.matches)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
@@ -320,7 +320,10 @@ if(typeof $==="function"&&document.querySelector("#mk")){
   for(let z=14;z<=66;z+=4.5){const l1=proj(-1.3,ceilY,z),l2=proj(1.3,ceilY,z),r1=proj(-1.3,floorY,z),r2=proj(1.3,floorY,z);
    if(l1&&l2){ctx.strokeStyle="rgba(255,255,255,0.9)";ctx.lineWidth=Math.max(2,l1.s*0.08);ctx.beginPath();ctx.moveTo(l1.x,l1.y);ctx.lineTo(l2.x,l2.y);ctx.stroke()}
    if(r1&&r2){ctx.strokeStyle="rgba(255,255,255,0.28)";ctx.lineWidth=Math.max(1,r1.s*0.05);ctx.beginPath();ctx.moveTo(r1.x,r1.y);ctx.lineTo(r2.x,r2.y);ctx.stroke()}}
-  for(let z=16;z<=64;z+=8){[-halfW,halfW].forEach(wx=>{const a=proj(wx,ceilY,z),b=proj(wx,floorY,z);if(a&&b){ctx.strokeStyle="rgba(37,99,235,0.22)";ctx.lineWidth=Math.max(1.5,a.s*0.04);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}})}
+  for(let z=16;z<=64;z+=8){[-halfW,halfW].forEach(wx=>{const a=proj(wx,ceilY,z),b=proj(wx,floorY,z);if(a&&b){ctx.strokeStyle="rgba(37,99,235,0.22)";ctx.lineWidth=Math.max(1.5,a.s*0.04);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+   const sgn=wx<0?-1:1,p1=proj(wx-sgn*0.35,floorY-0.55,z+2),p2=proj(wx-sgn*0.35,floorY,z+2);if(p1&&p2){ctx.fillStyle="#64748b";ctx.fillRect(p1.x-p1.s*0.12,p2.y-p1.s*0.22,p1.s*0.24,p1.s*0.22);ctx.fillStyle="#16a34a";ctx.beginPath();ctx.arc(p1.x,p1.y+p1.s*0.18,p1.s*0.2,0,Math.PI*2);ctx.fill()}
+   const dk=proj(wx+sgn*0.7,floorY-0.5,z+4);if(dk){ctx.fillStyle="rgba(15,23,42,0.14)";ctx.fillRect(dk.x-dk.s*0.45,dk.y,dk.s*0.9,dk.s*0.12);ctx.fillStyle="rgba(37,99,235,0.18)";ctx.fillRect(dk.x-dk.s*0.22,dk.y-dk.s*0.32,dk.s*0.44,dk.s*0.28)}})}
+  const rm1=proj(-0.6,floorY,4),rm2=proj(0.6,floorY,66);if(rm1&&rm2){ctx.fillStyle="rgba(37,99,235,0.08)";ctx.beginPath();ctx.moveTo(rm1.x,rm1.y);ctx.lineTo(proj(0.6,floorY,4).x,rm1.y);ctx.lineTo(rm2.x,rm2.y);ctx.lineTo(proj(-0.6,floorY,66).x,rm2.y);ctx.closePath();ctx.fill()}
   const bw1=proj(-halfW,ceilY,70),bw2=proj(halfW,floorY,70);if(bw1&&bw2){ctx.fillStyle="#e2e8f0";ctx.fillRect(bw1.x,bw1.y,bw2.x-bw1.x,bw2.y-bw1.y)}
   const d1=proj(-1.8,0.8,67.4),d2=proj(1.8,1.02,69.2);if(d1&&d2){ctx.fillStyle="#cbd5e1";ctx.fillRect(d1.x,d1.y,d2.x-d1.x,d2.y-d1.y)}
   if(camZ<11.6){const dl=proj(-halfW,ceilY,12),dr=proj(halfW,floorY,12);if(dl&&dr){const dw=dr.x-dl.x,dh=dr.y-dl.y,fh=dh*0.2;
