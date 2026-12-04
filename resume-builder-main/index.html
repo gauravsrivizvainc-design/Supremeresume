@@ -3,7 +3,7 @@
 <title>Vizva Resume Editor</title>
 <link rel="icon" type="image/png" href="logo.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px system-ui,Segoe UI,Arial,sans-serif;background:#eef6fc;min-height:100vh;color:#0b2545}
+*{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;font:14px system-ui,Segoe UI,Arial,sans-serif;background:#eef6fc;min-height:100vh;color:#0b2545}
 header.top{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;padding:10px 16px;background:linear-gradient(90deg,#08427a,#1ca0db);color:#fff;flex-wrap:wrap;border-bottom:2px solid #063563}
 header.top h1{font-size:16px;margin:0;flex:1}.top input[type=text]{padding:6px 8px;border-radius:6px;border:1px solid #9fd3f2;width:210px;background:#fff;color:#0b2545}
 button{cursor:pointer;border:1px solid #9fd3f2;background:#fff;color:#08427a;border-radius:6px;padding:5px 10px;font:inherit}
@@ -32,16 +32,26 @@ textarea{resize:vertical;min-height:32px}.row{display:flex;gap:6px;margin-bottom
 #ruler .mg{position:absolute;top:0;bottom:0;background:rgba(31,58,95,.08);border-right:1px dashed #7a8ba3}
 #ruler .mg.r{border-right:0;border-left:1px dashed #7a8ba3}
 #cv .rawp{color:#888;font:12px sans-serif;padding:4px;border:1px dashed #bbb;margin:4px 0}
-#vizvaScene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(circle at 50% 30%,#e3f3fc,#b8e0f7 55%,#08427a 140%)}
-#vizvaScene canvas,#vizvaScene .vz-doors{position:absolute;inset:0;width:100%;height:100%}
-.vz-door{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(135deg,rgba(28,160,219,.22),rgba(8,66,122,.32));border:2px solid rgba(255,255,255,.45);backdrop-filter:blur(2px);transition:transform .08s linear}
-.vz-door.l{left:0;border-right-width:3px}.vz-door.r{right:0;border-left-width:3px}
-#vzHud{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:4;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(8,66,122,.88);color:#fff;padding:6px 10px;border-radius:999px;font-size:12px;box-shadow:0 6px 20px rgba(8,66,122,.3)}
-#vzHud button,#vzHud a{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 9px;font-size:11px;text-decoration:none;cursor:pointer}
-#vzHud button:hover,#vzHud a:hover,#vzHud button.act{background:#1ca0db;border-color:#fff}
-@media(prefers-reduced-motion:reduce){.vz-door,#vzHud button{transition:none!important}}
-#drop,#paste{position:relative;z-index:1;box-shadow:0 12px 36px rgba(8,66,122,.18)}
-@media print{body{background:#fff}header.top,#drop,#paste,#ed,.credits,#vizvaScene,#vzHud{display:none!important}.wrap{display:block;padding:0}#prevWrap{position:static;max-height:none;overflow:visible;background:#fff;padding:0;border-radius:0}#cv{box-shadow:none;margin:0;width:100%!important}}
+#vzTrack{position:relative;height:290vh;width:100%}
+#vzStage{position:sticky;top:52px;height:calc(100vh - 52px);width:100%;overflow:hidden;background:#eef4fc;border-bottom:1px solid #dce4f0;display:flex;align-items:center;justify-content:center}
+#vzCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vz-card{position:absolute;z-index:2;max-width:480px;width:90%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid #dce4f0;border-radius:14px;padding:20px 24px;text-align:center;box-shadow:0 12px 32px rgba(15,23,42,.12);will-change:transform,opacity}
+.vz-card h2{margin:0 0 8px;color:#0f172a;font-size:20px}.vz-card p{margin:0 0 14px;color:#526075;font-size:13px;line-height:1.5}
+#vzMonitor{position:relative;z-index:3;width:min(640px,92vw);will-change:transform,opacity;pointer-events:none}
+.vz-bezel{background:#0f172a;border-radius:16px;padding:12px 12px 18px;box-shadow:0 24px 60px rgba(15,23,42,.35);position:relative}
+.vz-cam{width:7px;height:7px;border-radius:50%;background:#334155;margin:0 auto 8px}
+.vz-winbar{display:flex;justify-content:space-between;align-items:center;background:#1e293b;color:#e2e8f0;padding:6px 12px;border-radius:8px 8px 0 0;font-size:12px}
+.vz-screen{background:#fff;border-radius:0 0 8px 8px;padding:8px}
+.vz-stand{width:90px;height:26px;background:linear-gradient(#cbd5e1,#94a3b8);margin:0 auto;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%)}
+.vz-base{width:190px;height:8px;background:#cbd5e1;border-radius:999px;margin:0 auto}
+#vzRail{position:absolute;right:20px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:8px}
+#vzRail button{background:rgba(15,23,42,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;text-align:left;cursor:pointer}
+#vzRail button.act,#vzRail button:hover{background:#2563eb;border-color:#fff}
+#vzCue{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(15,23,42,.75);color:#fff;padding:5px 14px;border-radius:999px;font-size:12px}
+#drop{margin:0;max-width:none;border:2px dashed #2563eb;border-radius:10px;padding:28px 18px;background:#f8fafc}
+#paste{position:relative;z-index:1;margin:32px auto 60px;scroll-margin-top:80px}
+@media(prefers-reduced-motion:reduce){#vzTrack{height:auto}#vzStage{position:static;height:auto;padding:24px 12px}#vzCanvas,#vzIntro,#vzCorridor,#vzRail,#vzCue{display:none!important}#vzMonitor{opacity:1!important;transform:none!important;pointer-events:auto!important}}
+@media print{body{background:#fff}header.top,#vzTrack,#paste,#ed,.credits{display:none!important}.wrap{display:block;padding:0}#prevWrap{position:static;max-height:none;overflow:visible;background:#fff;padding:0;border-radius:0}#cv{box-shadow:none;margin:0;width:100%!important}}
 </style></head><body>
 <script>/*!
 
@@ -60,19 +70,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <span id="fn" style="font-size:12px;opacity:.85"></span>
 <button id="nw">✍ Paste / New</button><button id="up">📄 Upload CV (.docx / .pdf)</button><input id="file" type="file" accept=".docx,.pdf" hidden>
 <input id="out" type="text" placeholder="Output file name" hidden><button id="un" hidden disabled title="Undo (Ctrl+Z)">↶ Undo</button><button id="rd" hidden disabled title="Redo (Ctrl+Y)">↷ Redo</button><button id="rs" hidden title="Undo all edits">↺ Reset to original</button><button class="pri" id="dl" disabled>⬇ Download Word (.docx)</button><button id="pdfPrev" disabled>👁 PDF Preview</button><button class="pri" id="pdf" disabled>⬇ Save as PDF</button></header>
-<div id="vizvaScene" aria-hidden="true">
+<div id="vzTrack"><div id="vzStage">
 <canvas id="vzCanvas"></canvas>
-<div class="vz-doors"><div id="vzDoorL" class="vz-door l"></div><div id="vzDoorR" class="vz-door r"></div></div>
-</div>
-<div id="vzHud">
-  <button type="button" data-p="0" class="act">01 Entrance</button>
-  <button type="button" data-p="0.5">02 Office</button>
-  <button type="button" data-p="1">03 Screen</button>
-  <button type="button" id="vzSkip">Skip to Computer Screen →</button>
-  <a href="#paste" id="vzJump">Paste text ↓</a>
-</div>
-<div id="drop"><h2>Drop your CV here ✨</h2><p>Drag &amp; drop your <b>.docx</b> or <b>.pdf</b> resume (or click to browse).<br>We keep your exact vibe — fonts, bullets, spacing, margins &amp; alignment stay locked in.</p>
-<p style="font-size:12px">Heads up: Text-based PDFs get a clean single-column glow-up (scanned/image PDFs won't work).</p></div>
+<div id="vzIntro" class="vz-card"><h2>Step inside Vizva Office</h2><p>Scroll to walk through the VIZVA glass entrance, down the studio corridor, and up to the workstation monitor.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="pri" id="vzSkip">Skip to Computer Screen →</button><button type="button" id="vzPasteBtn1">Or Paste Text ↓</button></div></div>
+<div id="vzCorridor" class="vz-card" style="opacity:0"><h2>We keep your exact vibe</h2><p>Fonts, bullets, spacing, margins &amp; alignment stay locked in as you move to the editor desk.</p></div>
+<div id="vzMonitor"><div class="vz-bezel"><div class="vz-cam"></div><div class="vz-winbar"><span>Vizva Studio Workstation · Import CV</span><button type="button" class="sm" id="vzPasteBtn2">Paste text instead ↓</button></div><div class="vz-screen"><div id="drop"><h2>Drop your CV here ✨</h2><p>Drag &amp; drop your <b>.docx</b> or <b>.pdf</b> resume (or click to browse).<br>We keep your exact vibe — fonts, bullets, spacing, margins &amp; alignment stay locked in.</p><p style="font-size:12px">Heads up: Text-based PDFs get a clean single-column glow-up (scanned/image PDFs won't work).</p></div></div></div><div class="vz-stand"></div><div class="vz-base"></div></div>
+<div id="vzRail"><button type="button" data-p="0" class="act">01 Entrance</button><button type="button" data-p="0.48">02 Office</button><button type="button" data-p="1">03 Screen</button></div>
+<div id="vzCue">Scroll to walk inside ↓</div>
+</div></div>
 <div id="paste" class="card" style="max-width:620px;margin:-30px auto 60px"><h2>Or just paste your resume text 👇</h2><textarea id="pt" rows="9" placeholder="Name&#10;email | phone | city | linkedin&#10;&#10;SUMMARY&#10;...&#10;EXPERIENCE&#10;Job Title, Company    Jan 2021 – Present&#10;• bullet&#10;&#10;EDUCATION / SKILLS ..."></textarea><div style="margin-top:8px;display:flex;gap:8px"><button class="pri" id="mk">✨ Glow up my resume</button><button id="bk" hidden>← Back to editor</button></div></div>
 <div class="wrap" id="app" hidden><div id="ed"></div><div id="prevWrap"><div id="mbar" style="display:flex;gap:8px;align-items:center;justify-content:center;margin:0 auto 6px;font-size:12px;color:#1f3a5f">Margins (in): <label>L <input id="ml" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>R <input id="mr" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>T <input id="mt" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label><label>B <input id="mb" type="number" step="0.05" min="0.1" max="2" style="width:54px;padding:2px 4px"></label></div><div id="ruler"></div><div id="cv"></div></div></div>
 <script>
@@ -107,7 +112,7 @@ let sect=null;const items=[];for(const c of kids(body)){if(c.localName==="p")ite
 classify(items);const sty=zip.file("word/styles.xml")?new DOMParser().parseFromString(await zip.file("word/styles.xml").async("string"),"application/xml"):null;
 const pg={w:11906,h:16838,l:1440,r:1440,t:1440,b:1440};if(sect){const z=kid(sect,"pgSz"),m=kid(sect,"pgMar");if(z){pg.w=+at(z,"w");pg.h=+at(z,"h")}if(m)for(const k of["l","r","t","b"]){const v=at(m,{l:"left",r:"right",t:"top",b:"bottom"}[k]);if(v)pg[k]=+v}}
 S={zip,D,body,items,sect,pg,def:defaults(sty),name:file.name.replace(/\.docx$/i,"")};
-$("#drop").hidden=true;$("#paste").hidden=true;if($("#vizvaScene"))$("#vizvaScene").hidden=true;if($("#vzHud"))$("#vzHud").style.display="none";$("#app").hidden=false;$("#dl").disabled=false;$("#pdf").disabled=false;$("#pdfPrev").disabled=false;$("#out").hidden=false;$("#out").value=S.name+"_updated";$("#fn").textContent=file.name;ed();prev()}
+if($("#vzTrack"))$("#vzTrack").hidden=true;$("#paste").hidden=true;$("#app").hidden=false;$("#dl").disabled=false;$("#pdf").disabled=false;$("#pdfPrev").disabled=false;$("#out").hidden=false;$("#out").value=S.name+"_updated";$("#fn").textContent=file.name;ed();prev()}
 catch(e){alert("Couldn't read that file: "+e.message)}}
 function defaults(sd){const d={sz:22,font:"Calibri",after:160,line:259};if(!sd)return d;
 const apply=r=>{if(!r)return;const s=kid(r,"sz");if(s)d.sz=+at(s,"val");const f=kid(r,"rFonts");if(f&&at(f,"ascii"))d.font=at(f,"ascii")};
@@ -292,21 +297,50 @@ window.__cvx={parse,mk};
 if(typeof $==="function"&&document.querySelector("#mk")){
  $("#mk").onclick=async()=>{const t=$("#pt").value;if(t.trim().length<30){alert("Pehle resume ka text paste karein.");return}try{load(await mk(t,false))}catch(e){alert("Error: "+e.message)}};
  $("#rs").onclick=()=>{if(!S||!S.orig)return;if(!confirm("Saare changes hat kar original uploaded resume wapas laayein?"))return;snap();S.items=S.orig.map(cloneIt);full()};
- $("#nw").onclick=()=>{$("#drop").hidden=false;$("#paste").hidden=false;if($("#vizvaScene"))$("#vizvaScene").hidden=false;if($("#vzHud"))$("#vzHud").style.display="flex";$("#app").hidden=true;$("#bk").hidden=!S};
- const rmq=window.matchMedia("(prefers-reduced-motion: reduce)");
- function drawVz(){const sc=$("#vizvaScene"),cv=$("#vzCanvas");if(!sc||sc.hidden||!cv)return;
-  const w=cv.width=window.innerWidth,h=cv.height=window.innerHeight,ctx=cv.getContext("2d"),p=rmq.matches?1:Math.min(1,window.scrollY/420);
-  ctx.clearRect(0,0,w,h);const cx=w/2,cy=h/2,depth=1+p*2.2;
-  for(let i=0;i<6;i++){const z=((i/6)+(p*0.8))%1,s=0.18+z*0.95*depth,rw=w*s*0.65,rh=h*s*0.65;
-   ctx.strokeStyle=`rgba(8,66,122,${(1-z)*0.28})`;ctx.lineWidth=2;ctx.strokeRect(cx-rw/2,cy-rh/2,rw,rh)}
-  ctx.fillStyle=`rgba(8,66,122,${0.25*(1-p*0.7)})`;ctx.font="800 "+Math.round(28+p*18)+"px system-ui,sans-serif";ctx.textAlign="center";
-  ctx.fillText("VIZVA STUDIO CORRIDOR",cx,cy-h*0.28);
-  const dp=Math.min(1,p*2.5),dl=$("#vzDoorL"),dr=$("#vzDoorR");
-  if(dl&&dr){dl.style.transform=`translateX(${-dp*100}%)`;dr.style.transform=`translateX(${dp*100}%)`}
-  document.querySelectorAll("#vzHud button[data-p]").forEach(b=>b.classList.toggle("act",Math.abs(+b.dataset.p-p)<0.26))}
- window.addEventListener("scroll",drawVz,{passive:true});window.addEventListener("resize",drawVz);drawVz();
- document.querySelectorAll("#vzHud button[data-p]").forEach(b=>b.onclick=()=>window.scrollTo({top:+b.dataset.p*420,behavior:rmq.matches?"auto":"smooth"}));
- if($("#vzSkip"))$("#vzSkip").onclick=()=>$("#drop").scrollIntoView({behavior:rmq.matches?"auto":"smooth",block:"center"});
+ $("#nw").onclick=()=>{if($("#vzTrack"))$("#vzTrack").hidden=false;$("#paste").hidden=false;$("#app").hidden=true;$("#bk").hidden=!S;drawVz()};
+ const rmq=window.matchMedia("(prefers-reduced-motion: reduce)"),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const mapR=(v,inA,inB,outA,outB)=>lerp(outA,outB,clamp((v-inA)/(inB-inA),0,1));
+ const motes=Array.from({length:34},(_,i)=>({x:((i*37)%100/100-.5)*5.6,y:((i*53)%100/100-.5)*3.2,z:(i/34)*68+4}));
+ function getP(){const tr=$("#vzTrack");if(!tr||tr.hidden)return 0;const r=tr.getBoundingClientRect(),sc=Math.max(1,tr.offsetHeight-window.innerHeight);return clamp(-r.top/sc,0,1)}
+ function scrollToProgress(r){const tr=$("#vzTrack");if(!tr)return;const docTop=window.scrollY+tr.getBoundingClientRect().top,sc=Math.max(1,tr.offsetHeight-window.innerHeight);window.scrollTo({top:docTop+sc*r,behavior:rmq.matches?"auto":"smooth"})}
+ function drawVz(){const tr=$("#vzTrack"),cv=$("#vzCanvas");if(!tr||tr.hidden||!cv||rmq.matches)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr}
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  const p=getP(),camZ=lerp(0,64.5,p),cx=w*0.5,cy=h*0.47,focal=Math.min(w,h)*0.85,halfW=3.2,ceilY=-2.0,floorY=1.85;
+  const proj=(wx,wy,wz)=>{const dz=wz-camZ;if(dz<=0.35)return null;const s=focal/dz;return{x:cx+wx*s,y:cy+wy*s,s,dz}};
+  const ib=clamp((camZ-6)/14,0,1);const bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,ib<0.5?"#dbeafe":"#e2e8f0");bg.addColorStop(1,"#f8fafc");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+  const rg=ctx.createRadialGradient(cx,cy,10,cx,cy,Math.max(w,h)*0.55);rg.addColorStop(0,"rgba(37,99,235,0.14)");rg.addColorStop(1,"rgba(37,99,235,0)");ctx.fillStyle=rg;ctx.fillRect(0,0,w,h);
+  const f1=proj(-halfW,floorY,Math.max(camZ+0.5,4)),f2=proj(halfW,floorY,Math.max(camZ+0.5,4)),f3=proj(halfW,floorY,72),f4=proj(-halfW,floorY,72);
+  if(f1&&f2&&f3&&f4){ctx.fillStyle="rgba(226,232,240,0.65)";ctx.beginPath();ctx.moveTo(f1.x,f1.y);ctx.lineTo(f2.x,f2.y);ctx.lineTo(f3.x,f3.y);ctx.lineTo(f4.x,f4.y);ctx.closePath();ctx.fill()}
+  ctx.strokeStyle="rgba(148,163,184,0.35)";ctx.lineWidth=1;
+  for(let gx=-3;gx<=3;gx++){const a=proj(gx,floorY,Math.max(camZ+0.5,4)),b=proj(gx,floorY,72);if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  for(let z=4;z<=68;z+=4){const a=proj(-halfW,floorY,z),b=proj(halfW,floorY,z);if(a&&b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  for(let z=14;z<=66;z+=4.5){const l1=proj(-1.3,ceilY,z),l2=proj(1.3,ceilY,z),r1=proj(-1.3,floorY,z),r2=proj(1.3,floorY,z);
+   if(l1&&l2){ctx.strokeStyle="rgba(255,255,255,0.9)";ctx.lineWidth=Math.max(2,l1.s*0.08);ctx.beginPath();ctx.moveTo(l1.x,l1.y);ctx.lineTo(l2.x,l2.y);ctx.stroke()}
+   if(r1&&r2){ctx.strokeStyle="rgba(255,255,255,0.28)";ctx.lineWidth=Math.max(1,r1.s*0.05);ctx.beginPath();ctx.moveTo(r1.x,r1.y);ctx.lineTo(r2.x,r2.y);ctx.stroke()}}
+  for(let z=16;z<=64;z+=8){[-halfW,halfW].forEach(wx=>{const a=proj(wx,ceilY,z),b=proj(wx,floorY,z);if(a&&b){ctx.strokeStyle="rgba(37,99,235,0.22)";ctx.lineWidth=Math.max(1.5,a.s*0.04);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}})}
+  const bw1=proj(-halfW,ceilY,70),bw2=proj(halfW,floorY,70);if(bw1&&bw2){ctx.fillStyle="#e2e8f0";ctx.fillRect(bw1.x,bw1.y,bw2.x-bw1.x,bw2.y-bw1.y)}
+  const d1=proj(-1.8,0.8,67.4),d2=proj(1.8,1.02,69.2);if(d1&&d2){ctx.fillStyle="#cbd5e1";ctx.fillRect(d1.x,d1.y,d2.x-d1.x,d2.y-d1.y)}
+  if(camZ<11.6){const dl=proj(-halfW,ceilY,12),dr=proj(halfW,floorY,12);if(dl&&dr){const dw=dr.x-dl.x,dh=dr.y-dl.y,fh=dh*0.2;
+   ctx.fillStyle="#0f172a";ctx.fillRect(dl.x,dl.y,dw,fh);ctx.fillStyle="#ffffff";ctx.font=`700 ${Math.max(12,Math.round(fh*0.45))}px system-ui,sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("V I Z V A",cx,dl.y+fh/2);
+   const doorOpen=clamp((camZ-1.5)/8.5,0,1),halfD=dw*0.26,slide=halfD*0.92*doorOpen;
+   ctx.fillStyle="rgba(37,99,235,0.18)";ctx.strokeStyle="rgba(255,255,255,0.7)";ctx.lineWidth=2;
+   ctx.fillRect(cx-halfD-slide,dl.y+fh,halfD,dh-fh);ctx.strokeRect(cx-halfD-slide,dl.y+fh,halfD,dh-fh);
+   ctx.fillRect(cx+slide,dl.y+fh,halfD,dh-fh);ctx.strokeRect(cx+slide,dl.y+fh,halfD,dh-fh)}}
+  ctx.fillStyle="rgba(37,99,235,0.35)";motes.forEach(m=>{const mp=proj(m.x,m.y,m.z);if(mp){ctx.beginPath();ctx.arc(mp.x,mp.y,Math.max(1,mp.s*0.025),0,Math.PI*2);ctx.fill()}});
+  const intro=$("#vzIntro"),corr=$("#vzCorridor"),mon=$("#vzMonitor"),cue=$("#vzCue");
+  if(intro){const op=p<0.16?1:mapR(p,0.16,0.24,1,0);intro.style.opacity=op;intro.style.transform=`scale(${mapR(p,0,0.24,1,1.16)})`;intro.style.pointerEvents=op>0.1?"auto":"none"}
+  if(corr){const op=p<0.38?mapR(p,0.28,0.38,0,1):p<0.56?1:mapR(p,0.56,0.66,1,0);corr.style.opacity=op;corr.style.transform=`scale(${mapR(p,0.28,0.66,0.9,1.1)})`}
+  if(mon){const op=p<0.62?mapR(p,0.46,0.62,0,0.85):mapR(p,0.62,1,0.85,1),sc=p<0.78?mapR(p,0.46,0.78,0.22,0.62):p<0.94?mapR(p,0.78,0.94,0.62,0.98):mapR(p,0.94,1,0.98,1),my=p<0.94?mapR(p,0.46,0.94,34,0):0;
+   mon.style.opacity=op;mon.style.transform=`translateY(${my}px) scale(${sc})`;mon.style.pointerEvents=p>=0.72?"auto":"none"}
+  if(cue)cue.style.opacity=mapR(p,0,0.12,1,0);
+  document.querySelectorAll("#vzRail button").forEach(b=>b.classList.toggle("act",Math.abs(+b.dataset.p-p)<0.26))}
+ window.addEventListener("scroll",()=>requestAnimationFrame(drawVz),{passive:true});window.addEventListener("resize",drawVz);drawVz();
+ document.querySelectorAll("#vzRail button").forEach(b=>b.onclick=()=>scrollToProgress(+b.dataset.p));
+ if($("#vzSkip"))$("#vzSkip").onclick=()=>scrollToProgress(1);
+ [$("#vzPasteBtn1"),$("#vzPasteBtn2")].forEach(b=>{if(b)b.onclick=()=>$("#paste").scrollIntoView({behavior:rmq.matches?"auto":"smooth",block:"start"})});
  $("#bk").onclick=()=>{$("#drop").hidden=true;$("#paste").hidden=true;$("#app").hidden=false}}
 })();
 </script>
